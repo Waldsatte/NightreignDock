@@ -1,0 +1,11 @@
+# 构建输出
+target/
+dist/
+
+# 本地设计与草稿
+design/
+docs/internal/
+
+# Tauri 构建时自动生成
+src-tauri/gen/schemas/
+installer/gen/schemas/

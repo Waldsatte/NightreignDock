@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nightreign Dock</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="home" class="veil">
+<div id="artw" aria-hidden="true"><img id="art" alt=""></div>
+<div class="frost" aria-hidden="true"></div>
+<div class="vig" aria-hidden="true"></div>
+<div class="dim" aria-hidden="true"></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></symbol>
+  <symbol id="i-grip" viewBox="0 0 24 24"><circle cx="9" cy="12" r="1"/><circle cx="9" cy="5" r="1"/><circle cx="9" cy="19" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="15" cy="5" r="1"/><circle cx="15" cy="19" r="1"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="i-pack" viewBox="0 0 24 24"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="m7.5 4.27 9 5.15"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol>
+  <symbol id="i-pen" viewBox="0 0 24 24"><path d="M21.17 6.81a1 1 0 0 0-3.99-3.99L3.84 16.17a2 2 0 0 0-.5.83l-1.32 4.35a.5.5 0 0 0 .62.62l4.35-1.32a2 2 0 0 0 .83-.5z"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></symbol>
+</svg>
+
+<div class="drag" data-tauri-drag-region></div>
+<div class="wc"><i class="hl" aria-hidden="true"></i>
+  <button class="wb" id="wc-min" aria-label="最小化" title="最小化"><svg viewBox="0 0 10 10"><path d="M2 5h6"/></svg></button>
+  <button class="wb" id="wc-max" aria-label="最大化" title="最大化"><svg viewBox="0 0 10 10"><path class="mx" d="M2.5 2.5h5v5h-5z"/><path class="rs" d="M3.5 2h4.5v4.5M2 3.5h4.5V8H2z"/></svg></button>
+  <button class="wb" id="wc-close" aria-label="关闭" title="关闭"><svg viewBox="0 0 10 10"><path d="M2.5 2.5l5 5M7.5 2.5l-5 5"/></svg></button>
+</div>
+
+<nav class="side" aria-label="主导航">
+  <div class="mark"><img class="logo" src="mark.png" alt="" draggable="false">Nightreign Dock</div>
+  <i class="cur still" aria-hidden="true"></i>
+  <button class="nav" data-p="home" aria-current="page">
+    <svg class="i" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>主页</button>
+  <button class="nav" data-p="packs"><svg class="i"><use href="#i-layers"/></svg>整合包</button>
+  <button class="nav" data-p="mods">
+    <svg class="i" viewBox="0 0 24 24"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><path d="m3.3 7 7.703 4.734a2 2 0 0 0 1.994 0L20.7 7"/><path d="m7.5 4.27 9 5.15"/></svg>模组</button>
+  <button class="nav" data-p="coop">
+    <svg class="i" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>联机设置</button>
+  <button class="nav" data-p="saves">
+    <svg class="i" viewBox="0 0 24 24"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"/><path d="M7 3v4a1 1 0 0 0 1 1h7"/></svg>存档</button>
+  <button class="nav" data-p="import"><svg class="i"><use href="#i-download"/></svg>导入</button>
+  <div class="fill"></div>
+  <button class="nav" data-p="update">
+    <svg class="i" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>更新</button>
+  <button class="nav" data-p="about">
+    <svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>关于</button>
+  <button class="nav" data-p="settings">
+    <svg class="i" viewBox="0 0 24 24"><path d="M20 7h-9"/><path d="M14 17H5"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/></svg>设置</button>
+</nav>
+
+<main class="page" id="p-home" aria-label="主页">
+  <div class="picker" id="picker">
+    <button class="trigger" id="trigger" aria-haspopup="listbox" aria-expanded="false" aria-controls="menu">
+      <small>整合包</small><b id="tname"></b><svg class="i chev"><use href="#i-chev"/></svg>
+    </button>
+    <div class="menu" id="menu" role="listbox" aria-label="选择整合包" tabindex="-1"></div>
+  </div>
+  <section class="hero" id="hero">
+    <h1 class="title" id="title"></h1>
+    <button class="path" id="path" title="打开所在文件夹"><span id="dir"></span><svg class="i"><use href="#i-folder"/></svg></button>
+    <div class="cta" id="cta">
+      <button class="go" id="go" data-state="idle">
+        <span class="fill"></span>
+        <span class="ic">
+          <svg class="play on" data-s="idle" viewBox="0 0 24 24"><path d="M6 3.8v16.4a.8.8 0 0 0 1.2.7l13.4-8.2a.8.8 0 0 0 0-1.4L7.2 3.1a.8.8 0 0 0-1.2.7Z"/></svg>
+          <svg class="spin" data-s="busy" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-6.22-8.56"/></svg>
+          <svg class="ok" data-s="run" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>
+        </span>
+        <span class="lbl"><span class="on" data-s="idle" id="go-lbl">启动游戏</span><span data-s="busy">正在启动…</span><span data-s="run">游戏运行中</span></span>
+      </button>
+      <div class="fp" id="fp">
+        <span class="hd">联机指纹</span>
+        <span class="segs" id="segs"></span>
+        <div class="pop" id="pop" role="dialog" aria-label="指纹说明"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<main class="page" id="p-packs" aria-label="整合包" hidden>
+  <h2 class="ph">整合包<i class="dot"></i></h2>
+  <div class="rows" id="pk-rows"></div>
+  <div class="adds">
+    <button class="act" id="imp"><svg class="i"><use href="#i-download"/></svg><span class="off">导入</span><span class="on">松开以导入</span></button>
+    <button class="act" id="new"><svg class="i"><use href="#i-plus"/></svg>新建</button>
+  </div>
+</main>
+
+<main class="page" id="p-mods" aria-label="模组" hidden>
+  <div class="picker" id="picker2">
+    <button class="trigger ph-trig" aria-haspopup="listbox" aria-expanded="false"><h2 class="ph" id="md-h"></h2><svg class="i chev"><use href="#i-chev"/></svg></button>
+    <div class="menu" role="listbox" aria-label="选择整合包" tabindex="-1"></div>
+  </div>
+  <div class="rows" id="md-rows"></div>
+  <div class="adds" id="md-adds">
+    <button class="act" id="md-imp"><svg class="i"><use href="#i-download"/></svg><span class="off">导入模组</span><span class="on">松开以导入模组</span></button>
+    <button class="act" id="md-pack"><i class="fill" aria-hidden="true"></i><svg class="i"><use href="#i-pack"/></svg><span class="lbl">导出整合包</span></button>
+    <button class="act" id="md-open"><svg class="i"><use href="#i-folder"/></svg>打开文件夹</button>
+  </div>
+</main>
+
+<main class="page" id="p-coop" aria-label="联机设置" hidden>
+  <h2 class="ph" id="co-h"></h2>
+  <div id="co-body"></div>
+</main>
+
+<main class="page" id="p-saves" aria-label="存档" hidden>
+  <h2 class="ph" id="sv-h"></h2>
+  <div id="sv-body"></div>
+</main>
+
+<main class="page" id="p-import" aria-label="导入" hidden>
+  <h2 class="ph">导入整合包<i class="dot"></i></h2>
+  <div class="drop" id="drop">
+    <span>将整合包文件夹或压缩包拖拽至窗口任意位置</span>
+    <span class="btns"><button class="link" id="pick-zip">选择压缩包…</button><button class="link" id="pick-dir">选择文件夹…</button></span>
+  </div>
+  <div class="rows" id="im-rows"></div>
+</main>
+
+<main class="page" id="p-update" aria-label="更新" hidden>
+  <h2 class="ph">更新<i class="dot"></i></h2>
+  <div class="rows roomy" id="up-rows"></div>
+</main>
+
+<main class="page about" id="p-about" aria-label="关于" hidden>
+  <h2 class="ph">Nightreign Dock<i class="dot"></i></h2>
+  <h3 class="sub">开源许可与致谢</h3>
+  <div class="rows credits" id="ab-rows"></div>
+  <div class="links">
+    <button class="link" id="ab-ver"></button>
+  </div>
+</main>
+
+<main class="page" id="p-settings" aria-label="设置" hidden>
+  <h2 class="ph">设置<i class="dot"></i></h2>
+  <div class="rows roomy" id="st-rows"></div>
+</main>
+
+<div class="dz" id="dz" aria-hidden="true"><div><b id="dz-b">松开以导入</b><span id="dz-s">支持文件夹、.zip 与 .nrpack</span></div></div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<div id="film" aria-hidden="true"></div>
+<div id="boot" aria-hidden="true"><b>Nightreign Dock</b><span class="st"><span>正在定位游戏目录</span><span>正在检查 Mod Engine 3</span><span>准备就绪</span></span></div>
+<div id="grain" aria-hidden="true"></div>
+<script src="app.js"></script>
+</body>
+</html>
