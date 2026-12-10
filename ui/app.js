@@ -693,8 +693,8 @@ const importing = {};
 function importPaths(paths) {
   if (!paths?.length) return;
   click();
-  paths.forEach(p => taskCard(p.split(/[\/]/).pop()).querySelector('.st').textContent = '正在准备…');
-  call('import_paths', { paths }).catch(e => { paths.forEach(p => dropCard(p.split(/[\/]/).pop(), 0)); fail(e); });
+  paths.forEach(p => taskCard(p.split(/[\\/]/).pop()).querySelector('.st').textContent = '正在准备…');
+  call('import_paths', { paths }).catch(e => { paths.forEach(p => dropCard(p.split(/[\\/]/).pop(), 0)); fail(e); });
 }
 function importMods(paths) {
   const p = cur(); if (!p || !paths?.length) return;

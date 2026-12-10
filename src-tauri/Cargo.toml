@@ -1,6 +1,6 @@
 [package]
 name = "nightreign-dock"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2021"
 description = "Nightreign Dock — 黑夜君临整合包启动器"
 license = "MIT"
