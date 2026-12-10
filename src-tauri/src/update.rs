@@ -23,7 +23,16 @@ fn agent() -> ureq::Agent {
     ureq::AgentBuilder::new().timeout(std::time::Duration::from_secs(20)).user_agent("NightreignDock").build()
 }
 
+/// 先查 GitHub API（有更新说明和文件大小）；API 匿名每小时只给每个 IP 60 次，
+/// 共用代理出口时常被用光，这时改看 Releases 页面的跳转地址，只拿版本号，不限次数。
 fn latest(repo: &str, asset: &str) -> Result<Latest, String> {
+    match latest_api(repo, asset) {
+        Ok(l) => Ok(l),
+        Err(e) => latest_redirect(repo, asset).map_err(|_| e),
+    }
+}
+
+fn latest_api(repo: &str, asset: &str) -> Result<Latest, String> {
     let v: serde_json::Value = agent()
         .get(&format!("https://api.github.com/repos/{repo}/releases/latest"))
         .call()
@@ -35,6 +44,22 @@ fn latest(repo: &str, asset: &str) -> Result<Latest, String> {
     if let Some(a) = v.get("assets").and_then(|x| x.as_array()).and_then(|a| a.iter().find(|x| x.get("name").and_then(|n| n.as_str()) == Some(asset))) {
         out.url = a.get("browser_download_url").and_then(|x| x.as_str()).unwrap_or("").to_string();
         out.size = a.get("size").and_then(|x| x.as_u64()).unwrap_or(0);
+    }
+    Ok(out)
+}
+
+/// github.com/<repo>/releases/latest 会跳转到 …/releases/tag/<标签>；不跟随跳转，直接读标签
+fn latest_redirect(repo: &str, asset: &str) -> Result<Latest, String> {
+    let a = ureq::AgentBuilder::new().timeout(std::time::Duration::from_secs(20)).user_agent("NightreignDock").redirects(0).build();
+    let r = a.get(&format!("https://github.com/{repo}/releases/latest")).call().map_err(|e| e.to_string())?;
+    let loc = r.header("Location").unwrap_or("");
+    let tag = loc.split("/releases/tag/").nth(1).map(|t| t.split(['?', '#']).next().unwrap_or("")).unwrap_or("");
+    if tag.is_empty() {
+        return Err("没有找到发布版本。".into());
+    }
+    let mut out = Latest { version: tag.trim_start_matches('v').to_string(), ..Default::default() };
+    if !asset.is_empty() {
+        out.url = format!("https://github.com/{repo}/releases/download/{tag}/{asset}");
     }
     Ok(out)
 }
@@ -110,4 +135,27 @@ pub fn install_me3(lib: &Path, l: &Latest, progress: impl Fn(u64, u64)) -> Resul
         }
     }
     Err("解压后未找到 me3.exe。".into())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn compares_versions() {
+        assert!(newer("0.1.10", "0.1.9"));
+        assert!(newer("1.0", "0.9.9"));
+        assert!(!newer("0.1.1", "0.1.1"));
+    }
+
+    /// 要联网：cargo test -- --ignored
+    #[test]
+    #[ignore]
+    fn reads_latest_from_redirect() {
+        let nrd = latest_redirect(NRD_REPO, "").unwrap();
+        assert!(!nrd.version.is_empty() && !nrd.version.starts_with('v'));
+        let me3 = latest_redirect(ME3_REPO, ME3_ASSET).unwrap();
+        assert!(me3.url.ends_with("/me3-windows-amd64.zip"), "{}", me3.url);
+        println!("nrd {} · me3 {} {}", nrd.version, me3.version, me3.url);
+    }
 }
